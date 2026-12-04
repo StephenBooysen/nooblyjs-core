@@ -169,6 +169,59 @@ module.exports = (options, eventEmitter, measuring, analytics) => {
     );
 
     /**
+     * GET /services/measuring/api/series/:metric/:datestart/:dateend?bucket=day&fill=true
+     * Buckets a metric by hour or day (UTC). `fill=true` includes empty buckets between the first and last.
+     * Only the default provider can answer this; the api provider returns 501.
+     *
+     * @param {express.Request} req - Express request object
+     * @param {string} req.params.metric - The metric name
+     * @param {string} req.params.datestart - Start date (ISO)
+     * @param {string} req.params.dateend - End date (ISO)
+     * @param {express.Response} res - Express response object
+     * @return {void}
+     */
+    app.get(
+      '/services/measuring/api/series/:metric/:datestart/:dateend',
+      async (req, res) => {
+        if (typeof measuring.series !== 'function') {
+          return res.status(501).json({ error: 'This measuring provider cannot report series; query the remote service.' });
+        }
+        try {
+          const bucket = req.query.bucket === undefined ? 'day' : String(req.query.bucket);
+          if (bucket !== 'day' && bucket !== 'hour') {
+            return res.status(400).json({ error: "bucket must be 'day' or 'hour'" });
+          }
+          const series = await Promise.resolve(
+            measuring.series(
+              req.params.metric,
+              parseDateSegment(req.params.datestart),
+              parseDateSegment(req.params.dateend),
+              { bucket, fill: req.query.fill === 'true' }
+            )
+          );
+          res.status(200).json(series);
+        } catch (err) {
+          sendSafeError(res, err, { status: 500, eventEmitter });
+        }
+      }
+    );
+
+    /**
+     * GET /services/measuring/api/metric-names
+     * Lists every metric that has at least one measure. Only the default provider can answer this.
+     *
+     * @param {express.Request} req - Express request object
+     * @param {express.Response} res - Express response object
+     * @return {void}
+     */
+    app.get('/services/measuring/api/metric-names', (req, res) => {
+      if (typeof measuring.metricNames !== 'function') {
+        return res.status(501).json({ error: 'This measuring provider cannot list metric names; query the remote service.' });
+      }
+      return res.status(200).json(measuring.metricNames());
+    });
+
+    /**
      * GET /services/measuring/api/status
      * Returns the operational status of the measuring service.
      *

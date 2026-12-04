@@ -8,6 +8,9 @@
 
 'use strict';
 
+/** Bucket sizes for series(), in milliseconds. */
+const BUCKET_MS = { hour: 60 * 60 * 1000, day: 24 * 60 * 60 * 1000 };
+
 /**
  * A class that implements a measuring service for metrics collection.
  * Provides methods for adding measures and calculating statistics over time periods.
@@ -164,6 +167,59 @@ class MeasuringService {
         average,
       });
     return average;
+  }
+
+  /**
+   * Buckets a metric's measures in a period by hour or day (UTC), for charts and daily reports.
+   *
+   * Each bucket reports its start, the number of measures, their total and their average. With `fill` set,
+   * buckets with no measures between the first and last bucket are included with zeros, so a chart has no gaps.
+   * Without it, only buckets that have measures are returned.
+   *
+   * @param {string} metricName The name of the metric.
+   * @param {Date|string=} startDate Start of the period (inclusive). Omit for no lower bound.
+   * @param {Date|string=} endDate End of the period (inclusive). Omit for no upper bound.
+   * @param {{bucket?: 'hour'|'day', fill?: boolean}=} options Bucket size (default 'day') and gap filling (default false).
+   * @return {Array<{start: string, count: number, total: number, average: number}>} Buckets in time order.
+   * @throws {Error} When the bucket is not 'hour' or 'day'.
+   */
+  series(metricName, startDate, endDate, options = {}) {
+    const bucket = options.bucket || 'day';
+    const size = BUCKET_MS[bucket];
+    if (!size) throw new Error(`series: bucket must be 'hour' or 'day', not '${bucket}'`);
+
+    const byStart = new Map();
+    for (const measure of this._filterMeasuresByPeriod(metricName, startDate, endDate)) {
+      const start = Math.floor(measure.timestamp.getTime() / size) * size;
+      const entry = byStart.get(start) || { start, count: 0, total: 0 };
+      entry.count += 1;
+      entry.total += measure.value;
+      byStart.set(start, entry);
+    }
+
+    let starts = [...byStart.keys()].sort((a, b) => a - b);
+    if (options.fill && starts.length > 0) {
+      const filled = [];
+      for (let t = starts[0]; t <= starts[starts.length - 1]; t += size) filled.push(t);
+      starts = filled;
+    }
+    return starts.map((start) => {
+      const entry = byStart.get(start) || { start, count: 0, total: 0 };
+      return {
+        start: new Date(start).toISOString(),
+        count: entry.count,
+        total: entry.total,
+        average: entry.count === 0 ? 0 : entry.total / entry.count,
+      };
+    });
+  }
+
+  /**
+   * Names of every metric that has at least one measure, sorted.
+   * @return {Array<string>} Metric names.
+   */
+  metricNames() {
+    return [...this.metrics.keys()].sort();
   }
 
   /**

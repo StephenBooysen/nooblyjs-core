@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- **Measuring: buckets and metric names.** `measuring.series(metric, start, end, {bucket, fill})` returns counts, totals and averages per hour or day (UTC), with optional gap filling. `measuring.metricNames()` lists every metric with measures. Both are on the default provider. New routes: `GET /services/measuring/api/series/:metric/:datestart/:dateend?bucket=day|hour&fill=true` and `GET /services/measuring/api/metric-names`. The `api` provider returns 501 for both. Used by the analytics accelerator to chart events and reconcile them with the stored counts.
+
 ### Fixed
 
 - **File dataservice: reads during a write.** The `file` provider rewrote a container file in place (truncate, then write) and reads take no lock, so a read during a write could see an empty or half-written file and fail with `Unexpected end of JSON input`. Writes now go to a temp file that is fsynced and renamed over the container file, as FsStore's do. A reader sees the whole old file or the whole new one.

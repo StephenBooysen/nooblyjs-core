@@ -535,7 +535,12 @@ Records numeric measures over time and reports totals and averages.
 - `total(metricName, startDate, endDate)` - sum in a period
 - `average(metricName, startDate, endDate)` - mean in a period
 
+- `series(metricName, startDate, endDate, {bucket, fill})` - counts, totals and averages per hour or day (UTC); `fill` includes empty buckets so a chart has no gaps
+- `metricNames()` - every metric that has at least one measure, sorted
+
 Either date may be omitted. `total('visits')` covers all time; a start date alone keeps measures from that point on, and an end date alone keeps measures up to it.
+
+Routes: `GET /services/measuring/api/series/:metric/:datestart/:dateend?bucket=day|hour&fill=true` and `GET /services/measuring/api/metric-names`. The `api` provider cannot answer these locally and returns 501.
 
 **Dependencies**: Logging, Queueing, Caching
 
@@ -543,6 +548,22 @@ Either date may be omitted. `total('visits')` covers all time; a start date alon
 - Request and error counts
 - Durations and sizes for performance monitoring
 - Usage reports, fed to the dashboard
+- Daily and hourly charts of counts (for example, product events from the analytics accelerator)
+
+#### Measuring: needs from the analytics accelerator
+
+The analytics accelerator (`nooblyjs-accel-analytics`) counts every stored event in the measuring service, so core's own metrics screens show product usage. Its needs, with status:
+
+| ID | Need | Status |
+|---|---|---|
+| MS-AN-01 | Counts per day or hour over a period, to chart events and to check they equal the stored counts | Built: `series()` and its route |
+| MS-AN-02 | List metric names, to read back the per-event counters | Built: `metricNames()` and its route |
+| MS-AN-03 | Read totals and series back from the remote `api` provider, so a product can use a remote measuring service | Open |
+| MS-AN-04 | Counts survive a restart. The default provider is in memory, so counts reset with the process; the event records are durable, the counts are not | Open (a durable measuring provider) |
+| MS-AN-05 | Record a measure with an explicit timestamp, so backfilled events count on the day they happened, not the day they were loaded | Open |
+| MS-AN-06 | A typed `measuring` API in `types/index.d.ts` (today it is `unknown`) | Open |
+
+Analytics gives each mount its own measuring instance (`instanceName: analytics-<prefix>`), so two mounts on one registry keep separate counters. That uses the existing instance option and needs no change in core.
 
 ---
 
