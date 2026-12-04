@@ -78,13 +78,19 @@
 /* position: relative contains the badges' visually-hidden text, which is absolutely positioned: without it, a badge
    on a nav row scrolled out of view at phone width escapes the strip's overflow and widens the whole page. */
 .nav { position: relative; display: flex; flex-direction: column; gap: 4px; }
-.nav__group {
+/* A group is a block (role="group") headed by its name; a divider sits above every group after the first. */
+.nav__section { display: flex; flex-direction: column; gap: 4px; }
+.nav__section + .nav__section { margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--border-sidebar); }
+.nav__group { display: flex; align-items: flex-start; gap: 10px; padding: 6px 14px 6px; color: var(--text-nav); }
+.nav__group-icon { display: inline-flex; padding-top: 2px; color: var(--text-subtle); }
+.nav__group-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.nav__group-name {
   font-size: var(--text-rail);
   letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
   color: var(--text-subtle);
-  padding: 14px 14px 6px;
 }
+.nav__group-hint { font-size: var(--text-eyebrow); line-height: 1.35; color: var(--text-subtle); }
 .nav__item {
   display: flex;
   align-items: center;
@@ -202,6 +208,7 @@
     border-bottom: 1px solid var(--border-sidebar);
   }
   .nav { flex-direction: row; overflow-x: auto; gap: 6px; padding-bottom: 2px; }
+  .nav__section { display: contents; } /* the rows flow in the one scrolling strip */
   .nav__group { display: none; }
   .nav__item { flex: 0 0 auto; white-space: nowrap; }
   .sidebar__foot { margin-top: 0; }

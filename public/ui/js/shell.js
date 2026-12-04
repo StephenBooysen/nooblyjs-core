@@ -21,17 +21,36 @@ export function renderRail(apps, currentName) {
 
 /** Nav rows, grouped where rows carry a `group` (Product's Stages / Flow, Platform's Build / Govern). */
 export function renderNav(app, { currentKey, badges = {} } = {}) {
-  let lastGroup;
-  const rows = [];
+  // Rows that share a `group` are drawn together in one block, headed by the group's name. A group the app describes
+  // in `app.groups` ({ name, icon, hint }) also gets its icon and a line under the name. Rows without a group are
+  // drawn bare, as before.
+  const described = new Map((app.groups ?? []).map((g) => [g.name, g]));
+  const blocks = [];
+  let open = null;
   for (const row of app.nav ?? []) {
-    if (row.group && row.group !== lastGroup) rows.push(html`<span class="nav__group">${row.group}</span>`);
-    lastGroup = row.group;
+    if (!row.group) { open = null; blocks.push({ group: null, rows: [row] }); continue; }
+    if (!open || open.group !== row.group) { open = { group: row.group, rows: [] }; blocks.push(open); }
+    open.rows.push(row);
+  }
+  const rowHtml = (row) => {
     const current = row.key === currentKey;
     const badge = row.badge && Number(badges[row.badge]) > 0 ? badges[row.badge] : null;
-    rows.push(html`<a class="nav__item" href="${fullPath(app.mountPath, row.path)}" data-nav="${row.key}"${current ? html` aria-current="page"` : ''}><span class="nav__label">${icon(row.icon ?? 'dot', { size: 18 })}${row.label}</span>${badge !== null ? html`<span class="nav__badge">${badge}<span class="visually-hidden"> waiting</span></span>` : ''}</a>`);
-  }
-  return rows.length ? html`<nav class="nav" aria-label="${app.label}">${rows}</nav>` : '';
+    return html`<a class="nav__item" href="${fullPath(app.mountPath, row.path)}" data-nav="${row.key}"${current ? html` aria-current="page"` : ''}><span class="nav__label">${icon(row.icon ?? 'dot', { size: 18 })}${row.label}</span>${badge !== null ? html`<span class="nav__badge">${badge}<span class="visually-hidden"> waiting</span></span>` : ''}</a>`;
+  };
+  const out = blocks.map((block, index) => {
+    const rows = block.rows.map(rowHtml);
+    if (!block.group) return rows;
+    const id = `nav-${slug(app.name ?? app.label ?? 'app')}-${slug(block.group)}-${index}`;
+    const meta = described.get(block.group);
+    const iconPart = meta?.icon ? html`<span class="nav__group-icon" aria-hidden="true">${icon(meta.icon, { size: 18 })}</span>` : '';
+    const hintPart = meta?.hint ? html`<span class="nav__group-hint">${meta.hint}</span>` : '';
+    const header = html`<div class="nav__group" id="${id}">${iconPart}<span class="nav__group-text"><span class="nav__group-name">${block.group}</span>${hintPart}</span></div>`;
+    return html`<div class="nav__section" role="group" aria-labelledby="${id}">${header}${rows}</div>`;
+  });
+  return out.length ? html`<nav class="nav" aria-label="${app.label}">${out}</nav>` : '';
 }
+
+const slug = (text) => String(text).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'x';
 
 /**
  * The status card (AppStatus.card): { pill: { text, tone }, items: [{ label, value }], meter: { label, value, ratio,
