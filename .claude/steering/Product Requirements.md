@@ -552,7 +552,7 @@ Routes: `GET /services/measuring/api/series/:metric/:datestart/:dateend?bucket=d
 
 #### Measuring: needs from the analytics accelerator
 
-The analytics accelerator (`nooblyjs-accel-analytics`) counts every stored event in the measuring service, so core's own metrics screens show product usage. Its needs, with status:
+The analytics accelerator (`nooblyjs-accl-analytics`) counts every stored event in the measuring service, so core's own metrics screens show product usage. Its needs, with status:
 
 | ID | Need | Status |
 |---|---|---|
