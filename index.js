@@ -923,7 +923,7 @@ class ServiceRegistry {
 
   /**
    * Get the AI service
-   * @param {string} providerType - 'anthropic', 'openai-compatible', 'bedrock', 'vertex', 'azure', 'mock', 'openai-kv' or 'tensorflow'
+   * @param {string} providerType - 'anthropic', 'openai-compatible', 'bedrock', 'vertex', 'azure', 'claude-code', 'mock', 'openai-kv' or 'tensorflow'
    * @param {Object} options - Provider-specific options
    * @param {string} options.apiKey - API key for the provider (anthropic, openai-compatible, ...)
    * @param {string} options.model - Model to use (optional)

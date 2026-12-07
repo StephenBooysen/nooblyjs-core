@@ -12,6 +12,10 @@ test('every model belongs to a known provider and has a label', () => {
 test("every provider's default and small model are in the catalogue", () => {
   for (const [id, provider] of Object.entries(PROVIDERS)) {
     if (id === 'ollama') continue; // whatever you pulled locally
+    if (id === 'claude-code') { // serves Anthropic's models through the local claude command
+      for (const name of [provider.defaultModel, provider.smallModel]) assert.equal(getModel(name)?.provider, 'anthropic', `${id}: ${name}`);
+      continue;
+    }
     for (const name of [provider.defaultModel, provider.smallModel]) assert.equal(getModel(name)?.provider, id, `${id}: ${name}`);
   }
 });

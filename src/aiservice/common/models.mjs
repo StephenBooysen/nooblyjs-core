@@ -108,6 +108,17 @@ export const PROVIDERS = {
     api: 'openai-chat', // Ollama speaks the OpenAI API
     baseUrl: 'http://localhost:11434/v1',
   },
+  // Claude Code on this computer: the installed `claude` command in print mode, signed in as Claude Code is
+  // (providers/claude-code.mjs). No key here; development only. It serves Anthropic's models, so they keep
+  // provider 'anthropic' in the catalogue. No `api`: it has its own adapter, not an HTTP API style.
+  'claude-code': {
+    label: 'Claude Code (local CLI)',
+    envKeys: [],
+    defaultModel: 'claude-sonnet-5-5',
+    smallModel: 'claude-haiku-4-5',
+    modelPrefixes: [],
+    images: false,
+  },
   // The harness's offline provider: answers without a model, for free.
   echo: {
     label: 'Echo (offline)',

@@ -3266,6 +3266,33 @@ kbd,
   margin-top: 8px;
 }
 
+/* Prompt and training-text boxes: full width, styled like the other form controls */
+.core-prompt-textarea {
+  display: block;
+  width: 100%;
+  min-height: 120px;
+  padding: 10px 14px;
+  background-color: var(--surface);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  resize: vertical;
+  transition: border-color 0.2s ease;
+}
+
+.core-prompt-textarea::placeholder {
+  color: var(--neutral-dot);
+}
+
+.core-prompt-textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-tint);
+  outline: none;
+}
+
 .core-example-btn {
   padding: 8px 14px;
   border: 1px solid var(--border);

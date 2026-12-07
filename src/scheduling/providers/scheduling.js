@@ -728,10 +728,14 @@ class SchedulerProvider {
         finish('error', data);
       };
 
+      // start() may throw, or (the working service's own) return a promise that rejects: the manager is stopped,
+      // its queue is full. Either is a failed attempt, never an unhandled rejection.
+      const failed = (err) => onAttemptResult('error', err?.message || String(err));
       try {
-        this.worker_.start(task.scriptPath, task.data, onAttemptResult);
+        const started = this.worker_.start(task.scriptPath, task.data, onAttemptResult);
+        if (started && typeof started.catch === 'function') started.catch(failed);
       } catch (err) {
-        onAttemptResult('error', err?.message || String(err));
+        failed(err);
       }
     };
 

@@ -26,6 +26,7 @@ const CATALOGUE_IDS = Object.freeze({
   bedrock: 'bedrock',
   vertex: 'vertex',
   azure: 'azure',
+  'claude-code': 'claude-code',
   mock: 'mock'
 });
 
@@ -95,7 +96,11 @@ class AICommon {
       this.provider_ = common.createProvider(this.providerId_, {
         apiKey: this.options_.apiKey,
         baseUrl: this.options_.baseUrl,
-        model: this.settings.model
+        model: this.settings.model,
+        // claude-code: which command to run, where, and for how long (the others ignore these).
+        command: this.options_.command,
+        cwd: this.options_.cwd,
+        timeoutMs: this.options_.timeoutMs
       });
     }
     return this.provider_;

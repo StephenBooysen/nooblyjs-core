@@ -23,6 +23,9 @@
 //   azure              Microsoft Foundry's Anthropic-compatible endpoint (azure.js)
 // The direct public APIs are refused when NODE_ENV=production.
 //
+// Claude Code on this computer (createProvider('claude-code')): the installed `claude` command, no key; development
+// only (claude-code.js).
+//
 // Three adapters cover the catalogue's providers, chosen by each one's `api`:
 //   anthropic          Claude's Messages API
 //   openai-responses   OpenAI's Responses API (reasoning models with tools)
@@ -32,6 +35,7 @@ import { CLOUD_HOSTS, DIRECT_APIS, PROVIDERS } from '../models.mjs';
 import { withRetry } from '../retry.mjs';
 import { createAnthropicProvider } from './anthropic.mjs';
 import { createAzureProvider } from './azure.mjs';
+import { createClaudeCodeProvider } from './claude-code.mjs';
 import { createBedrockProvider } from './bedrock.mjs';
 import { createVertexProvider } from './vertex.mjs';
 import { EVENT } from './events.mjs';
@@ -46,6 +50,7 @@ export { createMockProvider } from './mock.mjs';
 export { createBedrockProvider } from './bedrock.mjs';
 export { createVertexProvider } from './vertex.mjs';
 export { createAzureProvider } from './azure.mjs';
+export { createClaudeCodeProvider } from './claude-code.mjs';
 export { addCacheBreakpoints } from './cache.mjs';
 
 /**
@@ -85,6 +90,10 @@ export function createProvider(id, { apiKey, authToken, baseUrl, api, env = proc
     case 'bedrock': return createBedrockProvider({ ...options, env, ...(baseUrl ? { baseUrl } : {}) });
     case 'vertex': return createVertexProvider({ ...options, env, ...(baseUrl ? { baseUrl } : {}) });
     case 'azure': return createAzureProvider({ ...options, env, ...(apiKey ? { apiKey } : {}), ...(baseUrl ? { endpoint: baseUrl } : {}) });
+    case 'claude-code':
+      // Claude Code on this computer is a development route, like the direct public APIs.
+      if (env.NODE_ENV === 'production') throw new Error('Claude Code (the local claude command) is for development only, refused when NODE_ENV=production. Use bedrock, vertex or azure.');
+      return createClaudeCodeProvider({ env, command: options.command, cwd: options.cwd, timeoutMs: options.timeoutMs, spawnImpl: options.spawnImpl });
   }
   const info = PROVIDERS[id];
   if (!info) throw new Error(`Unknown provider "${id}". Choose one of: ${[...Object.keys(PROVIDERS), ...Object.keys(CLOUD_HOSTS)].join(', ')}.`);

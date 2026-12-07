@@ -1,7 +1,8 @@
 /**
  * @fileoverview AI Service Factory
  * Factory module for creating AI service instances with multiple provider support.
- * Shared-module providers: anthropic, openai-compatible, bedrock, vertex, azure, mock.
+ * Shared-module providers: anthropic, openai-compatible, bedrock, vertex, azure, claude-code (the local
+ * `claude` command, development only), mock.
  * Also: openai-kv and tensorflow. The 1.x names claude, openai, chatgpt, ollama
  * and gemini were removed in 2.0.0 (see the migration notes in the release).
  * @author NooblyJS Team
@@ -27,7 +28,7 @@ const Views = require('./views');
 /**
  * Creates an AI service instance with the specified provider and dependency injection.
  * Automatically configures routes and views for the AI service.
- * @param {string} type - The AI provider type ('anthropic', 'openai-compatible', 'bedrock', 'vertex', 'azure', 'mock', 'openai-kv', 'tensorflow')
+ * @param {string} type - The AI provider type ('anthropic', 'openai-compatible', 'bedrock', 'vertex', 'azure', 'claude-code', 'mock', 'openai-kv', 'tensorflow')
  * @param {Object} options - Provider-specific configuration options
  * @param {string} [options.apiKey] - API key for the AI provider (anthropic, openai-compatible, ...)
  * @param {string} [options.model] - Model identifier (e.g., 'claude-3-sonnet', 'gpt-4', 'llama2')
@@ -75,7 +76,7 @@ function createAIService(type, options, eventEmitter) {
   let aiservice;
 
   // Shared AI module (feature 02): one API for every model host.
-  const SHARED_TYPES = ['anthropic', 'openai-compatible', 'bedrock', 'vertex', 'azure', 'mock'];
+  const SHARED_TYPES = ['anthropic', 'openai-compatible', 'bedrock', 'vertex', 'azure', 'claude-code', 'mock'];
   const REMOVED_TYPES = {
     claude: 'Use "anthropic".',
     openai: 'Use "openai-compatible" with a baseUrl such as https://api.openai.com/v1.',
